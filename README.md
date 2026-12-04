@@ -4,13 +4,20 @@ Runnable, topic-by-topic companion code for the [React guide](https://varunjakka
 
 One Vite + React app. Every topic is its own component under `src/topics/` — pick one from the sidebar to see it live and editable.
 
-## Running
+## Run the local lab
 
-```bash
-npm install
+Use a current Node.js LTS release and npm.
+
+```sh
+npm ci
 npm run dev
-# open http://localhost:5174
 ```
+
+Open the URL printed by Vite. The configured development port is 5174. Start with [JSX](src/topics/JsxBasics.jsx), then use [state and events](src/topics/StateEvents.jsx) and [forms](src/topics/Forms.jsx) to trace how input becomes rendered state.
+
+[The entry point](src/main.jsx) mounts [the app](src/App.jsx). The app tracks the selected example and renders its topic component; the sidebar switches examples inside the same Vite app. Edit a component in `src/topics/` and Vite refreshes the preview.
+
+Use `npm run build` for the static bundle and `npm run preview` to preview a successful build. There is no automated test script in the current package.
 
 ## Topics
 
