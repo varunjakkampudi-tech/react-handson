@@ -17,7 +17,7 @@ Open the URL printed by Vite. The configured development port is 5174. Start wit
 
 [The entry point](src/main.jsx) mounts [the app](src/App.jsx). The app tracks the selected example and renders its topic component; the sidebar switches examples inside the same Vite app. Edit a component in `src/topics/` and Vite refreshes the preview.
 
-Use `npm run build` for the static bundle and `npm run preview` to preview a successful build. There is no automated test script in the current package.
+Use `npm test` to run the reducer regression check and `npm run build` for the static bundle. `npm run preview` serves a successful build. Pull requests and pushes to `master` run the same test and build checks in GitHub Actions; the workflow uses pinned actions and read-only repository permission.
 
 ## Topics
 
