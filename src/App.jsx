@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
+import { resolveTopicId } from "./topic-navigation.js";
 
 import JsxBasics from "./topics/JsxBasics.jsx";
 import ComponentsProps from "./topics/ComponentsProps.jsx";
@@ -40,8 +41,23 @@ const TOPICS = [
   { id: "react-router", label: "React Router", Component: ReactRouterDemo },
 ];
 
+const topicIds = TOPICS.map(({ id }) => id);
+
+function subscribeToHash(onChange) {
+  window.addEventListener("hashchange", onChange);
+  return () => window.removeEventListener("hashchange", onChange);
+}
+
+function getTopicId() {
+  return resolveTopicId(window.location.hash, topicIds);
+}
+
+function getDefaultTopicId() {
+  return topicIds[0];
+}
+
 export default function App() {
-  const [activeId, setActiveId] = useState(TOPICS[0].id);
+  const activeId = useSyncExternalStore(subscribeToHash, getTopicId, getDefaultTopicId);
   const active = TOPICS.find((t) => t.id === activeId);
 
   return (
@@ -53,7 +69,7 @@ export default function App() {
             key={t.id}
             href={`#${t.id}`}
             className={t.id === activeId ? "active" : ""}
-            onClick={(e) => { e.preventDefault(); setActiveId(t.id); }}
+            aria-current={t.id === activeId ? "location" : undefined}
           >
             {t.label}
           </a>
