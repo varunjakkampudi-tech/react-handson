@@ -15,9 +15,9 @@ npm run dev
 
 Open the URL printed by Vite. The configured development port is 5174. Start with [JSX](src/topics/JsxBasics.jsx), then use [state and events](src/topics/StateEvents.jsx) and [forms](src/topics/Forms.jsx) to trace how input becomes rendered state.
 
-[The entry point](src/main.jsx) mounts [the app](src/App.jsx). The app tracks the selected example and renders its topic component; the sidebar switches examples inside the same Vite app. Edit a component in `src/topics/` and Vite refreshes the preview.
+[The entry point](src/main.jsx) mounts [the app](src/App.jsx). The app reads the selected topic from the URL fragment. Copy a lesson URL such as `/#forms`, reload it, or use browser Back and Forward to move between lessons. Edit a component in `src/topics/` and Vite refreshes the preview.
 
-Use `npm test` to run the reducer regression check and `npm run build` for the static bundle. `npm run preview` serves a successful build. Pull requests and pushes to `master` run the same test and build checks in GitHub Actions; the workflow uses pinned actions and read-only repository permission.
+Use `npm test` to run the reducer and topic URL regression checks and `npm run build` for the static bundle. `npm run preview` serves a successful build. Pull requests and pushes to `master` run the same test and build checks in GitHub Actions; the workflow uses pinned actions and read-only repository permission.
 
 ## Topics
 
