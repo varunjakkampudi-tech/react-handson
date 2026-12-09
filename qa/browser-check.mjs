@@ -47,11 +47,16 @@ try {
     await controlled.waitFor({ state: "visible", timeout: 4000 });
     await uncontrolled.waitFor({ state: "visible", timeout: 4000 });
     await status.waitFor({ state: "attached", timeout: 4000 });
+    const expectSubmission = async (count) => {
+      const message = "Submission " + count + " recorded. Submitted values follow.";
+      await page.getByText(message, { exact: true }).waitFor({ timeout: 4000 });
+      assert.equal(await status.innerText(), message);
+    };
 
     await controlled.fill("React state value");
     await uncontrolled.fill("Browser input value");
     await uncontrolled.press("Enter");
-    await status.filter({ hasText: "Submission 1 recorded." }).waitFor({ timeout: 4000 });
+    await expectSubmission(1);
     const region = page.getByRole("region", { name: "Submitted values" });
     const data = region.locator("pre");
     assert.deepEqual(JSON.parse(await data.innerText()), {
@@ -61,12 +66,14 @@ try {
 
     await controlled.fill("Updated React value");
     await controlled.press("Enter");
-    await status.filter({ hasText: "Submission 2 recorded." }).waitFor({ timeout: 4000 });
+    await expectSubmission(2);
     assert.deepEqual(JSON.parse(await data.innerText()), {
       controlled: "Updated React value",
       uncontrolled: "Browser input value",
     });
     assert.equal(await uncontrolled.inputValue(), "Browser input value");
+    await controlled.press("Enter");
+    await expectSubmission(3);
     console.log("Accessible form names, keyboard submit, live status and both input models verified.");
   } finally {
     await browser.close();
