@@ -19,6 +19,11 @@ Open the URL printed by Vite. The configured development port is 5174. Start wit
 
 Use `npm test` to run the reducer and topic URL regression checks and `npm run build` for the static bundle. `npm run preview` serves a successful build. Pull requests and pushes to `master` run the same test and build checks in GitHub Actions; the workflow uses pinned actions and read-only repository permission.
 
+The Portals lesson keeps `createPortal` for DOM placement and uses the native
+dialog for keyboard focus and dismissal. CI checks it in a real browser. To run
+the same check locally, build first, install Chromium with
+`npm exec -- playwright install chromium`, then run `npm run test:browser`.
+
 ## Topics
 
 | Component | Topic |
