@@ -1,14 +1,16 @@
 // Topic: Forms — controlled vs uncontrolled inputs.
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 export default function Forms() {
+  const id = useId();
   const [controlledValue, setControlledValue] = useState("");
   const uncontrolledRef = useRef(null);
   const [submitted, setSubmitted] = useState(null);
 
   function handleSubmit(e) {
     e.preventDefault();
-    setSubmitted({ controlled: controlledValue, uncontrolled: uncontrolledRef.current.value });
+    const values = { controlled: controlledValue, uncontrolled: uncontrolledRef.current.value };
+    setSubmitted((previous) => ({ count: (previous?.count ?? 0) + 1, values }));
   }
 
   return (
@@ -16,17 +18,27 @@ export default function Forms() {
       <h2>Forms — Controlled vs Uncontrolled <span className="tag">topic</span></h2>
       <form className="card" onSubmit={handleSubmit}>
         <p>
-          Controlled (React owns the value):{" "}
-          <input value={controlledValue} onChange={(e) => setControlledValue(e.target.value)} />
+          <label htmlFor={id + "-controlled"}>Controlled (React owns the value)</label>{" "}
+          <input
+            id={id + "-controlled"}
+            value={controlledValue}
+            onChange={(e) => setControlledValue(e.target.value)}
+          />
         </p>
         <p>
-          Uncontrolled (DOM owns the value, read via ref):{" "}
-          <input ref={uncontrolledRef} defaultValue="" />
+          <label htmlFor={id + "-uncontrolled"}>Uncontrolled (DOM owns the value, read via ref)</label>{" "}
+          <input id={id + "-uncontrolled"} ref={uncontrolledRef} defaultValue="" />
         </p>
         <button type="submit">Submit</button>
       </form>
+      <p role="status">
+        {submitted ? "Submission " + submitted.count + " recorded. Submitted values follow." : ""}
+      </p>
       {submitted && (
-        <pre className="output">{JSON.stringify(submitted, null, 2)}</pre>
+        <section aria-labelledby={id + "-submitted"}>
+          <h3 id={id + "-submitted"}>Submitted values</h3>
+          <pre className="output">{JSON.stringify(submitted.values, null, 2)}</pre>
+        </section>
       )}
     </>
   );

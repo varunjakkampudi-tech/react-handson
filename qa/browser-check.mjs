@@ -10,7 +10,8 @@ try {
   try {
     const page = await browser.newPage();
     const { port } = server.httpServer.address();
-    const response = await page.goto("http://127.0.0.1:" + port + "/#portals");
+    const baseUrl = "http://127.0.0.1:" + port;
+    const response = await page.goto(baseUrl + "/#portals");
     assert.equal(response.status(), 200);
 
     const opener = page.getByRole("button", { name: "Open modal (via Portal)" });
@@ -37,6 +38,43 @@ try {
     await modal.waitFor({ state: "hidden", timeout: 4000 });
     assert.equal(await hasFocus(opener), true, "Close returns focus to the trigger");
     console.log("Accessible portal keyboard, focus, inert background and DOM placement verified.");
+
+    // Navigating to another lesson is a same-document hash change.
+    await page.goto(baseUrl + "/#forms");
+    const controlled = page.getByRole("textbox", { name: "Controlled (React owns the value)" });
+    const uncontrolled = page.getByRole("textbox", { name: "Uncontrolled (DOM owns the value, read via ref)" });
+    const status = page.getByRole("status");
+    await controlled.waitFor({ state: "visible", timeout: 4000 });
+    await uncontrolled.waitFor({ state: "visible", timeout: 4000 });
+    await status.waitFor({ state: "attached", timeout: 4000 });
+    const expectSubmission = async (count) => {
+      const message = "Submission " + count + " recorded. Submitted values follow.";
+      await page.getByText(message, { exact: true }).waitFor({ timeout: 4000 });
+      assert.equal(await status.innerText(), message);
+    };
+
+    await controlled.fill("React state value");
+    await uncontrolled.fill("Browser input value");
+    await uncontrolled.press("Enter");
+    await expectSubmission(1);
+    const region = page.getByRole("region", { name: "Submitted values" });
+    const data = region.locator("pre");
+    assert.deepEqual(JSON.parse(await data.innerText()), {
+      controlled: "React state value",
+      uncontrolled: "Browser input value",
+    });
+
+    await controlled.fill("Updated React value");
+    await controlled.press("Enter");
+    await expectSubmission(2);
+    assert.deepEqual(JSON.parse(await data.innerText()), {
+      controlled: "Updated React value",
+      uncontrolled: "Browser input value",
+    });
+    assert.equal(await uncontrolled.inputValue(), "Browser input value");
+    await controlled.press("Enter");
+    await expectSubmission(3);
+    console.log("Accessible form names, keyboard submit, live status and both input models verified.");
   } finally {
     await browser.close();
   }
