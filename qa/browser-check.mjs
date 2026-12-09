@@ -99,6 +99,29 @@ try {
     await fahrenheit.pressSequentially("5");
     assert.equal(await celsius.inputValue(), "-17.5");
     console.log("Named temperature inputs, bidirectional decimal conversion and clear verified.");
+
+    await page.goto(baseUrl + "/#conditional-lists");
+    const loadingToggle = page.getByRole("button", { name: "Toggle loading" });
+    const loadingStatus = page.getByRole("status");
+    await loadingStatus.waitFor({ state: "visible", timeout: 4000 });
+    assert.equal(await loadingStatus.innerText(), "Data ready.");
+
+    const initialStatusNode = await loadingStatus.elementHandle();
+    try {
+      await loadingToggle.focus();
+      await loadingToggle.press("Enter");
+      assert.equal(await loadingStatus.innerText(), "Loading…");
+      assert.equal(await hasFocus(loadingToggle), true, "the loading toggle keeps keyboard focus");
+      assert.equal(await loadingStatus.evaluate((current, initial) => current === initial, initialStatusNode), true);
+
+      await loadingToggle.press("Space");
+      assert.equal(await loadingStatus.innerText(), "Data ready.");
+      assert.equal(await hasFocus(loadingToggle), true, "the ready state keeps keyboard focus");
+      assert.equal(await loadingStatus.evaluate((current, initial) => current === initial, initialStatusNode), true);
+    } finally {
+      await initialStatusNode.dispose();
+    }
+    console.log("Persistent conditional-rendering status and keyboard focus verified.");
   } finally {
     await browser.close();
   }
