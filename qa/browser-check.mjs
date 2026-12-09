@@ -75,6 +75,30 @@ try {
     await controlled.press("Enter");
     await expectSubmission(3);
     console.log("Accessible form names, keyboard submit, live status and both input models verified.");
+    await page.goto(baseUrl + "/#lifting-state");
+    const celsius = page.getByRole("textbox", { name: "Celsius", exact: true });
+    const fahrenheit = page.getByRole("textbox", { name: "Fahrenheit", exact: true });
+    await celsius.waitFor({ state: "visible", timeout: 4000 });
+    assert.equal(await celsius.inputValue(), "20");
+    assert.equal(await fahrenheit.inputValue(), "68");
+    await fahrenheit.fill("70.5");
+    assert.equal(await fahrenheit.inputValue(), "70.5", "editing Fahrenheit preserves the exact input");
+    assert.equal(await celsius.inputValue(), "21.39");
+    await celsius.fill("");
+    assert.equal(await celsius.inputValue(), "");
+    assert.equal(await fahrenheit.inputValue(), "", "clearing either field clears the conversion");
+    await celsius.pressSequentially("-");
+    assert.equal(await celsius.inputValue(), "-", "retain incomplete signed draft");
+    assert.equal(await fahrenheit.inputValue(), "");
+    await celsius.pressSequentially("40");
+    assert.equal(await fahrenheit.inputValue(), "-40");
+    await fahrenheit.fill("");
+    await fahrenheit.pressSequentially(".");
+    assert.equal(await fahrenheit.inputValue(), ".");
+    assert.equal(await celsius.inputValue(), "");
+    await fahrenheit.pressSequentially("5");
+    assert.equal(await celsius.inputValue(), "-17.5");
+    console.log("Named temperature inputs, bidirectional decimal conversion and clear verified.");
   } finally {
     await browser.close();
   }
