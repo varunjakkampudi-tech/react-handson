@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "test:browser": "node qa/portal-check.mjs"
+    "test:browser": "node qa/browser-check.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

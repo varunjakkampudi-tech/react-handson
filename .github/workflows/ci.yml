@@ -24,6 +24,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Install Chromium for the browser regression
+      - name: Install Chromium for browser regressions
         run: npm exec -- playwright install --with-deps chromium
       - run: npm run test:browser
