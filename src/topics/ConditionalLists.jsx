@@ -10,7 +10,7 @@ export default function ConditionalLists() {
       <h2>Conditional Rendering & Lists <span className="tag">topic</span></h2>
       <div className="card">
         <button onClick={() => setLoading((l) => !l)}>Toggle loading</button>
-        {loading ? <p>Loading…</p> : <p>Data ready.</p>}
+        <p role="status">{loading ? "Loading…" : "Data ready."}</p>
         {items.length === 0 && <p>No items left!</p>}
       </div>
       <div className="card">
