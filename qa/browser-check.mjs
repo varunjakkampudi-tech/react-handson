@@ -152,6 +152,34 @@ try {
     assert.equal(requestCount, 1, "clicking Load heavy panel requests the chunk exactly once");
     console.log("Real on-demand panel chunk and Suspense fallback verified.");
 
+    // A new document gets a new React.lazy cache. A failed module must not
+    // take the lesson navigation down, and a reload can fetch it again.
+    const offlinePage = await browser.newPage();
+    try {
+      await offlinePage.route(chunkPattern, (route) => route.abort("failed"));
+      await offlinePage.goto(baseUrl + "/#lazy-suspense");
+      await offlinePage.getByRole("button", { name: "Load heavy panel" }).click();
+      const errorNotice = offlinePage.getByRole("alert");
+      await errorNotice.waitFor({ state: "visible", timeout: 4000 });
+      assert.match(await errorNotice.innerText(), /panel could not load/i);
+      const reload = offlinePage.getByRole("button", { name: "Reload lesson" });
+      assert.equal(await reload.isVisible(), true);
+      const jsx = offlinePage.getByRole("link", { name: "JSX", exact: true });
+      await jsx.click();
+      await jsx.and(offlinePage.locator('[aria-current="location"]')).waitFor({ state: "visible", timeout: 4000 });
+      await offlinePage.getByRole("link", { name: "Lazy Loading & Suspense" }).click();
+      await offlinePage.getByRole("button", { name: "Load heavy panel" }).click();
+      await errorNotice.waitFor({ state: "visible", timeout: 4000 });
+      await offlinePage.unroute(chunkPattern);
+      await Promise.all([offlinePage.waitForEvent("load"), reload.click()]);
+      assert.equal(new URL(offlinePage.url()).hash, "#lazy-suspense");
+      await offlinePage.getByRole("button", { name: "Load heavy panel" }).click();
+      await offlinePage.getByText("Heavy panel loaded!", { exact: true }).waitFor({ state: "visible", timeout: 4000 });
+      console.log("Rejected chunk is isolated; app navigation and clean reload recovery verified.");
+    } finally {
+      await offlinePage.close();
+    }
+
   } finally {
     await browser.close();
   }
