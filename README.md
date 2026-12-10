@@ -26,6 +26,12 @@ live status. CI checks both lessons in a real browser. To run the same
 checks locally, build first, install Chromium with
 `npm exec -- playwright install chromium`, then run `npm run test:browser`.
 
+## Forms lab preview
+
+![Forms is selected in the lesson sidebar. The page shows two named inputs, a submit button, and both submitted values.](docs/forms-lab-preview.png)
+
+This screenshot shows the local built app on the Forms lesson after a keyboard submission with sample text. To try it, open `/#forms` on the local preview, type in both fields, then press **Enter**. The first field reads React state, the second reads the browser input through a ref, and the submitted-values panel shows both.
+
 ## Topics
 
 | Component | Topic |
