@@ -123,6 +123,43 @@ try {
     }
     console.log("Persistent conditional-rendering status and keyboard focus verified.");
 
+    // Every fragment must keep the lesson within a compact viewport.
+    const mobile = await browser.newPage({ viewport: { width: 320, height: 640 } });
+    try {
+      await mobile.goto(baseUrl + "/#jsx");
+      const topicNav = mobile.locator("nav.topics");
+      const links = await topicNav.getByRole("link").evaluateAll((items) => items.map((item) => item.hash));
+      assert.ok(links.length > 0);
+      const overflowing = [];
+      for (const hash of links) {
+        await mobile.goto(baseUrl + "/" + hash);
+        await topicNav.locator(`a[href="${hash}"][aria-current="location"]`).waitFor({ timeout: 4000 });
+        const fits = await mobile.getByRole("main").evaluate((main) => {
+          const bounds = main.getBoundingClientRect();
+          return document.documentElement.scrollWidth <= window.innerWidth &&
+            bounds.left >= 0 && bounds.right <= window.innerWidth;
+        });
+        if (!fits) overflowing.push(hash);
+      }
+      assert.deepEqual(overflowing, [], "lessons must not require page-level horizontal scrolling");
+
+      await mobile.goto(baseUrl + "/" + links[0]);
+      await topicNav.getByRole("link").first().and(mobile.locator('[aria-current="location"]')).waitFor();
+      const firstLink = topicNav.getByRole("link").first();
+      const lastLink = topicNav.getByRole("link").last();
+      await firstLink.focus();
+      for (let index = 1; index < links.length; index++) await mobile.keyboard.press("Tab");
+      assert.equal(await hasFocus(lastLink), true);
+      await mobile.keyboard.press("Enter");
+      assert.equal(await hasFocus(lastLink), true);
+      await lastLink.and(mobile.locator('[aria-current="location"]')).waitFor();
+      assert.ok(await topicNav.evaluate((nav) => nav.scrollHeight > nav.clientHeight && nav.scrollTop > 0),
+        "keyboard focus reaches topics in the bounded navigation area");
+      console.log("All lesson fragments fit at 320px; compact topic navigation remains keyboard-reachable.");
+    } finally {
+      await mobile.close();
+    }
+
     const chunkPattern = /\/assets\/HeavyPanel-[^/?]+\.js(?:\?.*)?$/;
     let requestCount = 0;
     let release;
