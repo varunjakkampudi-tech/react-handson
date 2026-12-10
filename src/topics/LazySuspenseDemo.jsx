@@ -1,15 +1,8 @@
 // Topic: Lazy Loading & Suspense — code-split a component, show a fallback while it loads.
 import { lazy, Suspense, useState } from "react";
 
-// React.lazy + dynamic import() means this component's code isn't downloaded
-// until it's actually rendered — smaller initial bundle.
-const HeavyPanel = lazy(() =>
-  new Promise((resolve) => {
-    setTimeout(() => resolve({
-      default: () => <div className="card">Heavy panel loaded! (simulated 800ms chunk download)</div>,
-    }), 800);
-  })
-);
+// React starts the dynamic import when this component first renders.
+const HeavyPanel = lazy(() => import("./HeavyPanel.jsx"));
 
 export default function LazySuspenseDemo() {
   const [show, setShow] = useState(false);
@@ -18,11 +11,11 @@ export default function LazySuspenseDemo() {
       <h2>Lazy Loading & Suspense <span className="tag">topic</span></h2>
       <div className="card">
         <button onClick={() => setShow(true)}>Load heavy panel</button>
-        <p>In a real app: <code>const HeavyPanel = lazy(() =&gt; import("./HeavyPanel"))</code> —
+        <p>This example uses <code>lazy(() =&gt; import("./HeavyPanel.jsx"))</code> —
         the bundler splits it into its own chunk, fetched only when needed.</p>
       </div>
       {show && (
-        <Suspense fallback={<div className="card">Loading chunk...</div>}>
+        <Suspense fallback={<div className="card" role="status">Loading chunk...</div>}>
           <HeavyPanel />
         </Suspense>
       )}

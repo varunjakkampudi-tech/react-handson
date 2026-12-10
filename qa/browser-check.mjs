@@ -122,6 +122,36 @@ try {
       await initialStatusNode.dispose();
     }
     console.log("Persistent conditional-rendering status and keyboard focus verified.");
+
+    const chunkPattern = /\/assets\/HeavyPanel-[^/?]+\.js(?:\?.*)?$/;
+    let requestCount = 0;
+    let release;
+    const waitForRelease = new Promise((resolve) => { release = resolve; });
+    await page.route(chunkPattern, async (route) => {
+      requestCount += 1;
+      await waitForRelease;
+      await route.continue();
+    });
+    await page.goto(baseUrl + "/#lazy-suspense");
+    const loadPanel = page.getByRole("button", { name: "Load heavy panel" });
+    await loadPanel.waitFor({ state: "visible", timeout: 4000 });
+    assert.equal(requestCount, 0, "the lazy panel chunk is not requested on page load");
+    try {
+      const [chunkRequest] = await Promise.all([
+        page.waitForRequest(chunkPattern, { timeout: 4000 }),
+        loadPanel.click(),
+      ]);
+      assert.equal(chunkRequest.resourceType(), "script");
+      const loading = page.getByRole("status");
+      await loading.waitFor({ state: "visible", timeout: 4000 });
+      assert.equal(await loading.innerText(), "Loading chunk...");
+    } finally {
+      release();
+    }
+    await page.getByText("Heavy panel loaded!", { exact: true }).waitFor({ state: "visible", timeout: 4000 });
+    assert.equal(requestCount, 1, "clicking Load heavy panel requests the chunk exactly once");
+    console.log("Real on-demand panel chunk and Suspense fallback verified.");
+
   } finally {
     await browser.close();
   }
