@@ -123,6 +123,34 @@ try {
     }
     console.log("Persistent conditional-rendering status and keyboard focus verified.");
 
+    const effects = await browser.newPage();
+    try {
+      // Pause page time so the two requests overlap without wall-clock races.
+      await effects.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+      await effects.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+      await effects.goto(baseUrl + "/#useeffect");
+      const postId = effects.getByRole("textbox", { name: "Post ID", exact: true });
+      const result = effects.getByRole("status");
+      await postId.waitFor({ state: "visible", timeout: 4000 });
+      assert.equal(await postId.inputValue(), "1");
+      await postId.fill("");
+      assert.equal(await result.innerText(), "Enter a positive whole-number post ID.");
+      await postId.fill("9007199254740992");
+      assert.equal(await result.innerText(), "Enter a positive whole-number post ID.");
+      await postId.fill("2");
+      assert.equal(await result.innerText(), "Loading...");
+      await effects.clock.runFor(200);
+      await postId.fill("3");
+      await effects.clock.runFor(200);
+      assert.equal(await result.innerText(), "Loading...", "superseded result must not update the status");
+      await effects.clock.runFor(200);
+      assert.equal(await result.innerText(), "Post #3 title (simulated fetch)");
+      assert.equal(await hasFocus(postId), true, "status updates preserve input focus");
+    } finally {
+      await effects.close();
+    }
+    console.log("Named post ID, invalid drafts and stale effect cleanup verified.");
+
     // Every fragment must keep the lesson within a compact viewport.
     const mobile = await browser.newPage({ viewport: { width: 320, height: 640 } });
     try {
