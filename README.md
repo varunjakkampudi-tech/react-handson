@@ -2,11 +2,11 @@
 
 Runnable, topic-by-topic companion code for the [React guide](https://varunjakkampudi-tech.github.io/training/react.html) in the [Tech Learning Library](https://github.com/varunjakkampudi-tech/training).
 
-One Vite + React app. Every topic is its own component under `src/topics/` — pick one from the sidebar to see it live and editable.
+One Vite + React app. Pick a topic in the lesson navigation to run its example, then edit the corresponding component in `src/topics/` to experiment.
 
 ## Run the local lab
 
-Use a current Node.js LTS release and npm.
+Use Node.js 22 and npm to match [CI](.github/workflows/ci.yml).
 
 ```sh
 npm ci
@@ -25,6 +25,22 @@ models native labels, submits by keyboard and announces the result through a
 live status. CI checks both lessons in a real browser. To run the same
 checks locally, build first, install Chromium with
 `npm exec -- playwright install chromium`, then run `npm run test:browser`.
+
+## How a lesson runs
+
+```mermaid
+flowchart TD
+    accTitle: React Hands-On runtime
+    accDescr: The entry mounts the app, which selects a lesson from the URL fragment. The Suspense lesson fetches a panel only on request. A failed load stays inside the lesson and offers a reload.
+    Entry["main.jsx mounts App"] --> Shell["App reads the fragment"]
+    Shell --> Lesson["Render the selected lesson"]
+    Lesson -->|In the Suspense lesson| Button["Load heavy panel"]
+    Button --> Pending["Suspense shows loading status"]
+    Pending -->|Import resolves| Panel["Render HeavyPanel"]
+    Pending -->|Import rejects| Error["Show alert and Reload lesson"]
+```
+
+[The fragment resolver](src/topic-navigation.js) uses JSX when the fragment is absent or unknown, without rewriting the URL. In the [Suspense lesson](src/topics/LazySuspenseDemo.jsx), opening the lesson alone does not fetch [the panel](src/topics/HeavyPanel.jsx). The load button triggers the import. If it fails, the local error boundary leaves lesson navigation usable. **Reload lesson** reloads the current URL so the panel can be requested again.
 
 ## Forms lab preview
 
