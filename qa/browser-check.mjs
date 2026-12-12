@@ -151,6 +151,26 @@ try {
     }
     console.log("Named post ID, invalid drafts and stale effect cleanup verified.");
 
+    await page.goto(baseUrl + "/#react-router");
+    const lessonTopics = page.getByRole("navigation", { name: "React lessons" });
+    const lessonRouter = page.getByRole("navigation", { name: "Router example" });
+    await lessonTopics.waitFor({ state: "visible", timeout: 4000 });
+    await lessonRouter.waitFor({ state: "visible", timeout: 4000 });
+    const currentRoute = lessonRouter.locator('a[aria-current="page"]');
+    assert.equal(await currentRoute.count(), 1);
+    assert.equal(await currentRoute.innerText(), "Home");
+    const product = lessonRouter.getByRole("link", { name: "Product 2" });
+    await product.focus();
+    await product.press("Enter");
+    await page.getByText("Viewing product #2", { exact: true }).waitFor();
+    assert.equal(await currentRoute.count(), 1);
+    assert.equal(await currentRoute.innerText(), "Product 2");
+    assert.equal(new URL(page.url()).hash, "#react-router", "memory router does not navigate the lesson shell");
+    await lessonRouter.getByRole("button", { name: "Go back" }).press("Enter");
+    await page.getByText("Home page.", { exact: true }).waitFor();
+    assert.equal(await currentRoute.innerText(), "Home");
+    console.log("Named lesson and demo navigation, current route, keyboard and history verified.");
+
     // Every fragment must keep the lesson within a compact viewport.
     const mobile = await browser.newPage({ viewport: { width: 320, height: 640 } });
     try {
