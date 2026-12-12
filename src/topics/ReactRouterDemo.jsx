@@ -1,18 +1,20 @@
 // Topic: React Router — nested routes, params, <Outlet/>, useNavigate.
 // Uses its own MemoryRouter so it's a self-contained demo inside the app shell.
-import { MemoryRouter, Routes, Route, Link, Outlet, useParams, useNavigate } from "react-router-dom";
+import { MemoryRouter, Routes, Route, NavLink, Outlet, useParams, useNavigate } from "react-router-dom";
 
 function Layout() {
   const navigate = useNavigate();
   return (
     <div className="card">
-      <nav style={{ marginBottom: 12 }}>
-        <Link to="/">Home</Link>{" | "}
-        <Link to="/products/1">Product 1</Link>{" | "}
-        <Link to="/products/2">Product 2</Link>{" "}
-        <button onClick={() => navigate(-1)}>⟵ back</button>
+      <nav aria-label="Router example" style={{ marginBottom: 12 }}>
+        <NavLink to="/" end>Home</NavLink>{" | "}
+        <NavLink to="/products/1">Product 1</NavLink>{" | "}
+        <NavLink to="/products/2">Product 2</NavLink>{" "}
+        <button type="button" onClick={() => navigate(-1)}>Go back</button>
       </nav>
       <Outlet /> {/* the matched child route renders here — this is a "layout route" */}
+      <p><code>NavLink</code> marks the current route. The demo keeps its own
+        history, so moving between products does not switch lessons.</p>
     </div>
   );
 }

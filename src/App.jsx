@@ -62,7 +62,7 @@ export default function App() {
 
   return (
     <>
-      <nav className="topics">
+      <nav className="topics" aria-label="React lessons">
         <h1>React Hands-On</h1>
         {TOPICS.map((t) => (
           <a
