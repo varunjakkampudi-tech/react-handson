@@ -75,6 +75,27 @@ try {
     await controlled.press("Enter");
     await expectSubmission(3);
     console.log("Accessible form names, keyboard submit, live status and both input models verified.");
+    await page.goto(baseUrl + "/#useref");
+    const refDraft = page.getByRole("textbox", { name: "Draft text" });
+    const saveDraft = page.getByRole("button", { name: "Remember draft" });
+    const restoreDraft = page.getByRole("button", { name: "Restore remembered draft" });
+    await refDraft.waitFor({ state: "visible", timeout: 4000 });
+    await refDraft.fill("Unsaved");
+    await restoreDraft.press("Enter");
+    assert.equal(await refDraft.inputValue(), "Unsaved", "restore is a no-op before a draft is saved");
+    await refDraft.fill("First draft");
+    await saveDraft.press("Enter");
+    await refDraft.fill("Later draft");
+    await restoreDraft.press("Enter");
+    assert.equal(await refDraft.inputValue(), "First draft", "the mutable snapshot survives React renders");
+    assert.equal(await hasFocus(refDraft), true, "focus returns to the editable field");
+    await refDraft.fill("");
+    await saveDraft.press("Enter");
+    await refDraft.fill("Restore over this");
+    await restoreDraft.press("Enter");
+    assert.equal(await refDraft.inputValue(), "", "a remembered empty string is not an absent snapshot");
+    console.log("Named ref input, persistent empty/nonempty snapshots, keyboard restore and focus verified.");
+
     await page.goto(baseUrl + "/#lifting-state");
     const celsius = page.getByRole("textbox", { name: "Celsius", exact: true });
     const fahrenheit = page.getByRole("textbox", { name: "Fahrenheit", exact: true });
