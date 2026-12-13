@@ -1,5 +1,5 @@
 // Topic: Custom Hooks — extract reusable stateful logic into a `useXyz` function.
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 // A custom hook is just a function that calls other hooks and returns some state/logic.
 function useWindowWidth() {
@@ -21,6 +21,7 @@ function useToggle(initial = false) {
 export default function CustomHooks() {
   const width = useWindowWidth();
   const [isOpen, toggleOpen] = useToggle(false);
+  const panelId = useId();
 
   return (
     <>
@@ -29,8 +30,13 @@ export default function CustomHooks() {
         <p>Window width (via <code>useWindowWidth()</code>): <b>{width}px</b> — resize the window to see it update.</p>
       </div>
       <div className="card">
-        <button onClick={toggleOpen}>{isOpen ? "Close" : "Open"} (via useToggle())</button>
-        {isOpen && <p>Panel content — the on/off logic is reusable across any component now.</p>}
+        {/* The same hook state controls visibility and the disclosure's accessible state. */}
+        <button type="button" aria-expanded={isOpen} aria-controls={panelId} onClick={toggleOpen}>
+          {isOpen ? "Close" : "Open"} (via useToggle())
+        </button>
+        <p id={panelId} hidden={!isOpen}>
+          Panel content — the on/off logic is reusable across any component now.
+        </p>
       </div>
     </>
   );
