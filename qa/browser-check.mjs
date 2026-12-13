@@ -75,6 +75,28 @@ try {
     await controlled.press("Enter");
     await expectSubmission(3);
     console.log("Accessible form names, keyboard submit, live status and both input models verified.");
+    await page.goto(baseUrl + "/#custom-hooks");
+    const togglePanel = page.getByRole("button", { name: /via useToggle/ });
+    await togglePanel.waitFor({ state: "visible", timeout: 4000 });
+    assert.equal(await togglePanel.getAttribute("aria-expanded"), "false", "collapsed state is announced");
+    const panelId = await togglePanel.getAttribute("aria-controls");
+    assert.ok(panelId, "the toggle identifies its controlled content");
+    const panel = page.getByText(/^Panel content/);
+    assert.equal(await panel.getAttribute("id"), panelId);
+    const originalPanel = await panel.elementHandle();
+    assert.ok(originalPanel, "the controlled element remains mounted when hidden");
+    assert.equal(await originalPanel.isVisible(), false);
+    await togglePanel.press("Enter");
+    assert.equal(await togglePanel.getAttribute("aria-expanded"), "true");
+    assert.equal(await originalPanel.isVisible(), true);
+    assert.equal(await hasFocus(togglePanel), true);
+    await togglePanel.press("Space");
+    assert.equal(await togglePanel.getAttribute("aria-expanded"), "false");
+    assert.equal(await originalPanel.isVisible(), false);
+    assert.equal(await originalPanel.evaluate((element) => element.isConnected), true);
+    assert.equal(await hasFocus(togglePanel), true);
+    console.log("Custom hook disclosure state, controlled content and keyboard focus verified.");
+
     await page.goto(baseUrl + "/#useref");
     const refDraft = page.getByRole("textbox", { name: "Draft text" });
     const saveDraft = page.getByRole("button", { name: "Remember draft" });
