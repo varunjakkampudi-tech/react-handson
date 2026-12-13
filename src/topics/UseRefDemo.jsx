@@ -1,24 +1,37 @@
-// Topic: useRef — a mutable box that persists across renders WITHOUT causing a re-render.
-import { useEffect, useRef, useState } from "react";
+// Topic: useRef stores values that don't directly drive rendering.
+import { useId, useRef, useState } from "react";
 
 export default function UseRefDemo() {
+  const draftId = useId();
   const inputRef = useRef(null);
-  const renderCount = useRef(0);
+  const rememberedDraft = useRef(null);
   const [text, setText] = useState("");
 
-  renderCount.current++; // mutating a ref does NOT trigger a re-render
+  function rememberDraft() {
+    rememberedDraft.current = text;
+  }
 
-  useEffect(() => {
-    inputRef.current.focus(); // direct DOM access via ref
-  }, []);
+  function restoreDraft() {
+    if (rememberedDraft.current === null) return;
+    setText(rememberedDraft.current);
+    inputRef.current?.focus();
+  }
 
   return (
     <>
       <h2>useRef <span className="tag">topic</span></h2>
       <div className="card">
-        <input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="auto-focused on mount" />
-        <p>This component has rendered <b>{renderCount.current}</b> times — updating this
-        number itself does NOT cause an extra render (unlike state).</p>
+        <p>
+          <label htmlFor={draftId}>Draft text</label>{" "}
+          <input id={draftId} ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} />
+        </p>
+        <p>
+          <button type="button" onClick={rememberDraft}>Remember draft</button>{" "}
+          <button type="button" onClick={restoreDraft}>Restore remembered draft</button>
+        </p>
+        <p>Remember stores a copy in a ref without requesting a render. Type something else,
+          then restore: state updates the displayed text and the DOM ref returns focus to the input.
+          The copy lasts only while this lesson is mounted.</p>
       </div>
     </>
   );

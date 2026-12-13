@@ -25,6 +25,10 @@ models native labels, submits by keyboard and announces the result through a
 live status. In the Error Boundaries lesson (`/#error-boundary`), a render error
 shows a local fallback. Reset clears the simulated cause and remounts the
 boundary without leaving the lesson or moving keyboard focus off the action.
+The [useRef lesson](src/topics/UseRefDemo.jsx) keeps the visible draft in state and
+uses refs for a non-rendered snapshot and input focus. It accesses
+`ref.current` in event handlers, not during render, as recommended by
+[React’s useRef reference](https://react.dev/reference/react/useRef).
 CI checks these interactions in a real browser. To run them locally, build first, install Chromium with
 `npm exec -- playwright install chromium`, then run `npm run test:browser`.
 
