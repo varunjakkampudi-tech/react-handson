@@ -171,6 +171,27 @@ try {
     assert.equal(await currentRoute.innerText(), "Home");
     console.log("Named lesson and demo navigation, current route, keyboard and history verified.");
 
+    await page.goto(baseUrl + "/#error-boundary");
+    const boundaryAction = page.getByRole("button", { name: "Render a component that throws" });
+    const resetBoundary = page.getByRole("button", { name: "Reset example" });
+    const boundaryNotice = page.getByRole("alert");
+    const healthyExample = page.getByText("Nothing has crashed yet.", { exact: true });
+    const topicLink = page.getByRole("link", { name: "Error Boundaries", exact: true });
+    await healthyExample.waitFor({ timeout: 4000 });
+    await boundaryAction.focus();
+    for (let cycle = 0; cycle < 2; cycle++) {
+      await page.keyboard.press("Enter");
+      await boundaryNotice.waitFor({ timeout: 4000 });
+      assert.equal(await boundaryNotice.innerText(), "The example component crashed.");
+      assert.equal(await hasFocus(resetBoundary), true, "crashing preserves focus on the action");
+      await page.keyboard.press("Space");
+      await healthyExample.waitFor({ timeout: 4000 });
+      assert.equal(await boundaryNotice.count(), 0);
+      assert.equal(await hasFocus(boundaryAction), true, "reset preserves focus on the action");
+      assert.equal(await topicLink.getAttribute("aria-current"), "location", "reset stays on the same lesson");
+    }
+    console.log("Render boundary fallback, repeated keyboard reset and stable focus verified.");
+
     // Every fragment must keep the lesson within a compact viewport.
     const mobile = await browser.newPage({ viewport: { width: 320, height: 640 } });
     try {

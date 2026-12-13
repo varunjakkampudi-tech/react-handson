@@ -2,10 +2,10 @@
 import { Component, useState } from "react";
 
 class ErrorBoundary extends Component {
-  state = { hasError: false, message: "" };
+  state = { hasError: false };
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, message: error.message };
+  static getDerivedStateFromError() {
+    return { hasError: true };
   }
 
   componentDidCatch(error, info) {
@@ -14,7 +14,7 @@ class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
-      return <div className="card" style={{ borderColor: "#dc2626" }}>Something broke: {this.state.message}</div>;
+      return <div className="card" role="alert">The example component crashed.</div>;
     }
     return this.props.children;
   }
@@ -26,17 +26,33 @@ function Bomb() {
 
 export default function ErrorBoundaryDemo() {
   const [showBomb, setShowBomb] = useState(false);
+  const [boundaryVersion, setBoundaryVersion] = useState(0);
+
+  function runAction() {
+    if (showBomb) {
+      // Remove the cause before remounting the boundary. Only its subtree resets.
+      setShowBomb(false);
+      setBoundaryVersion((version) => version + 1);
+    } else {
+      setShowBomb(true);
+    }
+  }
+
   return (
     <>
       <h2>Error Boundaries <span className="tag">topic</span></h2>
       <div className="card">
-        <button onClick={() => setShowBomb(true)}>Render a component that throws</button>
+        <button type="button" onClick={runAction}>
+          {showBomb ? "Reset example" : "Render a component that throws"}
+        </button>
         <p style={{ marginTop: 8 }}>
           Error boundaries only catch errors during <b>rendering</b>, lifecycle methods, and
-          constructors — NOT errors in event handlers (use try/catch there) or async code.
+          constructors in their descendants — not errors thrown directly in event handlers
+          or asynchronous callbacks. Reset removes the simulated cause and mounts a fresh
+          boundary without reloading this lesson.
         </p>
       </div>
-      <ErrorBoundary>
+      <ErrorBoundary key={boundaryVersion}>
         {showBomb ? <Bomb /> : <div className="card">Nothing has crashed yet.</div>}
       </ErrorBoundary>
     </>
