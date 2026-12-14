@@ -39,6 +39,20 @@ try {
     assert.equal(await hasFocus(opener), true, "Close returns focus to the trigger");
     console.log("Accessible portal keyboard, focus, inert background and DOM placement verified.");
 
+    await page.goto(baseUrl + "/#conditional-lists");
+    const remove = (item) => page.getByRole("button", { name: "Remove " + item, exact: true });
+    const listLoadingToggle = page.getByRole("button", { name: "Toggle loading" });
+    await listLoadingToggle.waitFor({ state: "visible", timeout: 4000 });
+    assert.equal(await remove("Eggs").count(), 1, "each removal control names its item");
+    await remove("Eggs").press("Enter");
+    assert.equal(await remove("Eggs").count(), 0);
+    assert.equal(await hasFocus(remove("Bread")), true, "middle removal focuses the next row");
+    await remove("Bread").press("Space");
+    assert.equal(await hasFocus(remove("Milk")), true, "last-row removal focuses the previous row");
+    await remove("Milk").press("Enter");
+    assert.equal(await hasFocus(listLoadingToggle), true, "empty-list removal returns focus to the remaining control");
+    assert.equal(await page.getByText("No items left!").isVisible(), true);
+
     // Navigating to another lesson is a same-document hash change.
     await page.goto(baseUrl + "/#forms");
     const controlled = page.getByRole("textbox", { name: "Controlled (React owns the value)" });
