@@ -6,12 +6,17 @@ const ThemeContext = createContext(null);
 function ThemedButton() {
   const { theme, toggleTheme } = useContext(ThemeContext); // no props passed to get here!
   return (
-    <button
-      onClick={toggleTheme}
-      style={{ background: theme === "dark" ? "#111827" : "#4f46e5" }}
-    >
-      Current theme: {theme} (click to toggle)
-    </button>
+    <>
+      <button
+        type="button"
+        aria-pressed={theme === "dark"}
+        onClick={toggleTheme}
+        style={{ background: theme === "dark" ? "#111827" : "#4f46e5" }}
+      >
+        Dark theme
+      </button>
+      <p>Current theme: {theme}</p>
+    </>
   );
 }
 

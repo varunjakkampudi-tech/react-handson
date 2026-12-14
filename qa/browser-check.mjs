@@ -39,6 +39,19 @@ try {
     assert.equal(await hasFocus(opener), true, "Close returns focus to the trigger");
     console.log("Accessible portal keyboard, focus, inert background and DOM placement verified.");
 
+    await page.goto(baseUrl + "/#context");
+    const themeToggle = page.getByRole("button", { name: "Dark theme", exact: true });
+    assert.equal(await themeToggle.count(), 1, "theme toggle has a stable accessible name");
+    assert.equal(await themeToggle.getAttribute("aria-pressed"), "false");
+    await themeToggle.focus();
+    await page.keyboard.press("Space");
+    assert.equal(await themeToggle.getAttribute("aria-pressed"), "true");
+    assert.equal(await hasFocus(themeToggle), true);
+    await page.keyboard.press("Enter");
+    assert.equal(await themeToggle.getAttribute("aria-pressed"), "false");
+    assert.equal(await hasFocus(themeToggle), true);
+    console.log("Context theme toggle exposes its state with a stable name and keyboard focus.");
+
     await page.goto(baseUrl + "/#conditional-lists");
     const remove = (item) => page.getByRole("button", { name: "Remove " + item, exact: true });
     const listLoadingToggle = page.getByRole("button", { name: "Toggle loading" });
