@@ -299,6 +299,19 @@ try {
       await mobile.close();
     }
 
+    await page.goto(baseUrl + "/#forwardref");
+    const sampleInput = page.getByRole("textbox", { name: "Example input", exact: true });
+    await sampleInput.waitFor({ timeout: 4000 });
+    await page.getByText("Example input", { exact: true }).click();
+    assert.equal(await hasFocus(sampleInput), true, "the visible label focuses the input");
+    await sampleInput.fill("keep until cleared");
+    await page.getByRole("button", { name: "Focus", exact: true }).click();
+    assert.equal(await hasFocus(sampleInput), true);
+    assert.equal(await sampleInput.inputValue(), "keep until cleared");
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    assert.equal(await sampleInput.inputValue(), "");
+    console.log("Imperative ref input has a visible label; focus and clear still work.");
+
     const chunkPattern = /\/assets\/HeavyPanel-[^/?]+\.js(?:\?.*)?$/;
     let requestCount = 0;
     let release;
