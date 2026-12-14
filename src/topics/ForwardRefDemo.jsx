@@ -1,5 +1,5 @@
 // Topic: forwardRef & useImperativeHandle — expose an imperative API from a child component.
-import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useId, useImperativeHandle, useRef, useState } from "react";
 
 const FancyInput = forwardRef(function FancyInput(props, ref) {
   const inputRef = useRef(null);
@@ -12,6 +12,7 @@ const FancyInput = forwardRef(function FancyInput(props, ref) {
 });
 
 export default function ForwardRefDemo() {
+  const inputId = useId();
   const fancyRef = useRef(null);
   const [log, setLog] = useState([]);
 
@@ -19,7 +20,8 @@ export default function ForwardRefDemo() {
     <>
       <h2>forwardRef & useImperativeHandle <span className="tag">topic</span></h2>
       <div className="card">
-        <FancyInput ref={fancyRef} placeholder="type something..." />
+        <label htmlFor={inputId}>Example input</label>{" "}
+        <FancyInput id={inputId} ref={fancyRef} />
         <div style={{ marginTop: 8 }}>
           <button onClick={() => { fancyRef.current.focus(); setLog((l) => [...l, "focus() called"]); }}>Focus</button>{" "}
           <button onClick={() => { fancyRef.current.clear(); setLog((l) => [...l, "clear() called"]); }}>Clear</button>
